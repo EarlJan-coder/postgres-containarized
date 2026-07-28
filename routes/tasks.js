@@ -36,7 +36,7 @@ router.get("/", (req, res) => {
 router.get("/:id", (req,res) => {
     const { id } = req.params
 
-    const task = db.prepare("SELECT * FROM tasks WHERE id = ?").get(id)
+    const task = db.prepare("SELECT * FROM tasks WHERE id = $1").get(id)
 
     if (!task) {
         return res.status(404).json({ error: `Task ${id} not found` })
