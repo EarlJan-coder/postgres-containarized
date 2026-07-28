@@ -18,9 +18,11 @@ router.get("/", (req, res) => {
     const params = []
 
     if (done === "true") {
-        query += " AND done = 1"
-    } else if(done === "false"){
-        query += " AND done = 0"
+        query += " AND done = ?"
+        params.push(1)
+    } else if (done === "false") {
+        query += " AND done = ?"
+        params.push(0)
     }
 
     if (search) {
