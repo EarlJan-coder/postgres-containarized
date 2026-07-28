@@ -166,9 +166,6 @@ function runDockerCommand(sql, variables) {
 
 function normalizeSql(query) {
     let sql = query.trim()
-    sql = sql.replace(/done\s*=\s*1\b/gi, 'done = true')
-    sql = sql.replace(/done\s*=\s*0\b/gi, 'done = false')
-    sql = sql.replace(/,\s+WHERE\b/gi, ' WHERE')
 
     let index = 0
     sql = sql.replace(/\?/g, () => `$${++index}`)

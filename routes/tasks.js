@@ -106,7 +106,7 @@ router.put("/update/:id", (req, res) => {
     const nextTitle = title !== undefined ? title.trim() : task.title
     const nextDone = done !== undefined ? doneValue : task.done
 
-    db.prepare("UPDATE tasks SET title = ?, done = ?, WHERE id = ?").run(nextTitle, nextDone, id)
+    db.prepare("UPDATE tasks SET title = ?, done = ? WHERE id = ?").run(nextTitle, nextDone, id)
 
     const updatedTask = db.prepare("SELECT * FROM tasks WHERE id = ?").get(id)
     res.json(updatedTask)
