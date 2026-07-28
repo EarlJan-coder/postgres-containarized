@@ -114,7 +114,25 @@ function runNodeScript(script, payload) {
     return parsed.value
 }
 
+function inlinePsqlValue(value) {
+    if (value === null || value === undefined) {
+        return 'NULL'
+    }
+    if (typeof value === 'boolean') {
+        return value ? 'true' : 'false'
+    }
+    const str = String(value)
+    if (/^\d+(\.\d+)?$/.test(str)) {
+        return str
+    }
+    return `'${str.replace(/'/g, "''")}'`
+}
+
 function runDockerCommand(sql, variables) {
+    for (const [name, value] of Object.entries(variables)) {
+        sql = sql.split(`:${name}`).join(inlinePsqlValue(value))
+    }
+
     const args = [
         'exec',
         '-i',
@@ -131,10 +149,6 @@ function runDockerCommand(sql, variables) {
         '-v',
         'ON_ERROR_STOP=1',
     ]
-
-    for (const [name, value] of Object.entries(variables)) {
-        args.push('-v', `${name}=${value}`)
-    }
 
     args.push('-c', sql)
 
@@ -182,7 +196,7 @@ function quotePsqlValue(value) {
 }
 
 function convertPlaceholdersForDocker(sql) {
-    return sql.replace(/\$(\d+)/g, (_, number) => `:'p${number}'`)
+    return sql.replace(/\$(\d+)/g, (_, number) => `:p${number}`)
 }
 
 function executeWithPg(query, params, mode) {
