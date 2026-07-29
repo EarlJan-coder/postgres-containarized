@@ -156,13 +156,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "message": {
-                      "type": "string",
-                      "example": "Build API documentation has been added to the tasks"
-                    }
-                  }
+                  "$ref": "#/components/schemas/Task"
                 }
               }
             }
@@ -224,12 +218,10 @@
             }
           }
         }
-      }
-    },
-    "/tasks/update/{id}": {
+      },
       "put": {
         "summary": "Update a task",
-        "description": "Updates a task's title and/or done status",
+        "description": "Updates a task's title and done status",
         "tags": ["Tasks"],
         "parameters": [
           {
@@ -256,10 +248,9 @@
           "200": {
             "description": "Task updated successfully",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "example": "Task with id: 1 has been updated"
+                  "$ref": "#/components/schemas/Task"
                 }
               }
             }
@@ -267,18 +258,18 @@
           "404": {
             "description": "Task not found",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "example": "Task not found"
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Task 999 not found"
                 }
               }
             }
           }
         }
-      }
-    },
-    "/tasks/delete/{id}": {
+      },
       "delete": {
         "summary": "Delete a task",
         "description": "Deletes a task by its ID",
@@ -301,10 +292,12 @@
           "404": {
             "description": "Task not found",
             "content": {
-              "text/plain": {
+              "application/json": {
                 "schema": {
-                  "type": "string",
-                  "example": "Task not found"
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "error": "Task not found"
                 }
               }
             }
@@ -312,6 +305,7 @@
         }
       }
     }
+
   },
   "components": {
     "schemas": {

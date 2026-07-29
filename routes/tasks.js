@@ -5,8 +5,8 @@ const router = express.Router()
 
 const normalizeDone = (value) => {
     if(value === undefined) return undefined
-    if(value === true || value === 1 || value === "1") return 1
-    if(value === false || value === 0 || value === "0") return 0
+    if(value === true || value === 1 || value === "1") return true
+    if(value === false || value === 0 || value === "0") return false
     return null
 }
 
@@ -48,7 +48,7 @@ router.get("/:id", (req,res) => {
 })
 
 // Create task
-router.post("/new", (req, res) => {
+router.post("/", (req, res) => {
     const { title, done } = req.body
 
     if (typeof title !== "string" || !title.trim()) {
@@ -61,18 +61,18 @@ router.post("/new", (req, res) => {
     }
 
     const result = db
-    .prepare("INSERT INTO tasks (title, done) VALUES (?, ?)")
-    .run(title.trim(), doneValue ?? 0)
+    .prepare("INSERT INTO tasks (title, done) VALUES ($1, $2)")
+    .run(title.trim(), doneValue ?? false)
 
     const newTask = db
-    .prepare("SELECT * FROM tasks WHERE id = ?")
+    .prepare("SELECT * FROM tasks WHERE id = $1")
     .get(result.lastInsertRowid)
 
     res.status(201).json(newTask)
 })
 
 // Delete task
-router.delete("/delete/:id", (req, res) => {
+router.delete("/:id", (req, res) => {
     const { id } = req.params
 
     const result = db.prepare("DELETE FROM tasks WHERE id = ?").run(id)
@@ -85,32 +85,31 @@ router.delete("/delete/:id", (req, res) => {
 })
 
 // Update task
-router.put("/update/:id", (req, res) => {
+router.put("/:id", (req, res) => {
     const { id } = req.params
     const { title, done } = req.body
 
-    const task = db.prepare("SELECT * FROM tasks WHERE id = ?").get(id)
-    if (!task) {
-        return res.status(404).json({ error: "Task not found" })
-    }
-    if (title === undefined && done === undefined) {
-        return res.status(400).json({ error: "Nothing to update" })
-    }
-    if (title !== undefined && (typeof title !== "string" || !title.trim())) {
+    if (typeof title !== "string" || !title.trim()) {
         return res.status(400).json({ error: "Task title can not be empty" })
     }
 
     const doneValue = normalizeDone(done)
-    if (done !== undefined && doneValue === null) {
+    if (doneValue === null) {
         return res.status(400).json({ error: "done must be true/false or 0/1" })
     }
 
-    const nextTitle = title !== undefined ? title.trim() : task.title
-    const nextDone = done !== undefined ? doneValue : task.done
+    const result = db
+    .prepare("UPDATE tasks SET title = $1, done = $2 WHERE id = $3")
+    .run(title.trim(), doneValue, id)
 
-    db.prepare("UPDATE tasks SET title = ?, done = ? WHERE id = ?").run(nextTitle, nextDone, id)
+    if (result.changes === 0) {
+        return res.status(404).json({ error: `Task ${id} not found` })
+    }
 
-    const updatedTask = db.prepare("SELECT * FROM tasks WHERE id = ?").get(id)
+    const updatedTask = db
+    .prepare("SELECT * FROM tasks WHERE id = $1")
+    .get(id)
+
     res.json(updatedTask)
 })
 
