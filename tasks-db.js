@@ -38,6 +38,8 @@ try {
 } finally {
     await client.end()
 }
+
+process.stdout.write(JSON.stringify({ ok: true, value: null }))
 `
 
 const pgQueryScript = String.raw`
