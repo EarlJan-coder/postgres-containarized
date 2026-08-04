@@ -3,6 +3,7 @@ import bodyParser from 'body-parser'
 import swaggerUi from 'swagger-ui-express'
 import swaggerDocument from './openapi.json' with { type: "json" }
 import tasksRoutes from './routes/tasks.js'
+import db from './tasks-db.js'
 
 const app = express()
 const PORT = 3000
@@ -23,9 +24,18 @@ app.get("/", (req, res) => {
 
 app.get("/health", (req, res) => {
     console.log('[HEALTH ROUTE]')
-    res.json({
-        "status":"ok"
-    })
+    try {
+        db.prepare('SELECT 1').get()
+        res.json({
+            "status": "ok",
+            "db": "ok"
+        })
+    } catch {
+        res.status(503).json({
+            "status": "error",
+            "db": "unavailable"
+        })
+    }
 })
 
 app.listen(PORT, () => console.log(`Server running on port: http://localhost:${PORT}`))
